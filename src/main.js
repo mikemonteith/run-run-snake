@@ -11,7 +11,11 @@ const $ = (id) => document.getElementById(id);
 const ui = {
   miceLeft: $('mice-left'), length: $('length'), time: $('time'),
   overlay: $('overlay'), title: $('overlay-title'), text: $('overlay-text'),
+  keys: $('overlay-keys'), pause: $('pause'),
 };
+
+// Phones and tablets: show swipe/tap hints instead of keyboard ones.
+const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
 // state: 'ready' | 'playing' | 'paused' | 'won'
 let state = 'ready';
@@ -23,30 +27,43 @@ let lastFrame = 0;
 const seedParam = new URLSearchParams(location.search).get('seed');
 let seed = seedParam ? Number(seedParam) : Date.now();
 
-const input = new Input({
-  onAction(action) {
-    if (action === 'start' && (state === 'ready' || state === 'won')) {
-      if (state === 'won') newGame();
-      setState('playing');
-    } else if (action === 'start' && state === 'paused') {
-      setState('playing');
-    } else if (action === 'pause' && (state === 'playing' || state === 'paused')) {
-      setState(state === 'playing' ? 'paused' : 'playing');
-    }
-  },
-});
+function handleAction(action) {
+  if (action === 'start' && (state === 'ready' || state === 'won')) {
+    if (state === 'won') newGame();
+    setState('playing');
+  } else if (action === 'start' && state === 'paused') {
+    setState('playing');
+  } else if (action === 'pause' && (state === 'playing' || state === 'paused')) {
+    setState(state === 'playing' ? 'paused' : 'playing');
+  }
+}
+
+const input = new Input({ onAction: handleAction, touchTarget: $('stage') });
+ui.pause.addEventListener('click', () => { ui.pause.blur(); handleAction('pause'); });
 
 function newGame() {
   const rng = createRng(seed++);
-  const maze = new Maze(CONFIG.cols, CONFIG.rows, rng, CONFIG.loopChance);
+  // Stand the maze on its end on portrait screens so the tiles stay a usable size.
+  const portrait = window.innerHeight > window.innerWidth;
+  const [cols, rows] = portrait ? [CONFIG.rows, CONFIG.cols] : [CONFIG.cols, CONFIG.rows];
+  const maze = new Maze(cols, rows, rng, CONFIG.loopChance);
   const snake = new Snake(1, 1, DIRS.right, CONFIG.startLength);
   const mice = spawnMice(CONFIG.mouseCount, maze, rng, snake.head);
   world = { rng, maze, snake, mice, time: 0, eaten: 0, moving: false };
   renderer.setMaze(maze);
+  fitCanvas();
   input.clear();
   accumulator = 0;
   updateHud();
 }
+
+// Scale the canvas to fit the space under the header (never larger than 1:1).
+function fitCanvas() {
+  const stage = $('stage');
+  const scale = Math.min(stage.clientWidth / renderer.width, stage.clientHeight / renderer.height, 1);
+  $('game').style.width = `${Math.floor(renderer.width * scale)}px`;
+}
+window.addEventListener('resize', () => renderer && fitCanvas());
 
 function setState(next) {
   state = next;
@@ -58,9 +75,14 @@ function setState(next) {
     ui.title.textContent = 'Yum! All gone!';
     ui.text.textContent = `You ate ${world.eaten} mice in ${formatTime(world.time)} and grew to ${world.snake.length} long.`;
   }
-  ui.overlay.querySelector('.go').innerHTML = state === 'paused'
-    ? 'Press <kbd>P</kbd> or <kbd>Space</kbd> to carry on'
-    : `Press <kbd>Space</kbd> to ${state === 'won' ? 'play a new maze' : 'start'}`;
+  ui.pause.textContent = state === 'paused' ? '▶' : '⏸';
+  ui.pause.setAttribute('aria-label', state === 'paused' ? 'Resume' : 'Pause');
+  const verb = state === 'paused' ? 'carry on' : state === 'won' ? 'play a new maze' : 'start';
+  ui.overlay.querySelector('.go').innerHTML = isTouch
+    ? `Tap to ${verb}`
+    : state === 'paused'
+      ? 'Press <kbd>P</kbd> or <kbd>Space</kbd> to carry on'
+      : `Press <kbd>Space</kbd> to ${verb}`;
 }
 
 function snakeTick() {
@@ -123,6 +145,7 @@ function frame(now) {
 }
 
 async function boot() {
+  if (isTouch) ui.keys.textContent = 'Swipe to steer (keep your finger down to turn again) · swipe back to reverse';
   const sprites = await loadSprites();
   renderer = new Renderer($('game'), sprites);
   newGame();

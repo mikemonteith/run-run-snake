@@ -12,6 +12,7 @@ html, body {
   background: #2f3a2c;
   color: var(--ink);
   font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", system-ui, sans-serif;
+  overscroll-behavior: none;
 }
 
 main {
@@ -33,7 +34,20 @@ main {
 }
 
 .hud h1 { margin: 0; font-size: 1.6rem; color: var(--green); }
-.stats { display: flex; gap: 20px; font-size: 1.05rem; }
+.stats { display: flex; align-items: center; gap: 20px; font-size: 1.05rem; }
+
+.pause {
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  width: 2.2em;
+  height: 2.2em;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--paper);
+  cursor: pointer;
+}
 
 .stage {
   position: relative;
@@ -43,11 +57,14 @@ main {
   display: flex;
   justify-content: center;
   align-items: flex-start;
+  /* We handle swipes ourselves: no scrolling, pull-to-refresh or double-tap zoom. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 canvas {
   display: block;
-  max-width: 100%;
   height: auto;
   border-radius: 10px;
   box-shadow: 0 8px 30px rgb(0 0 0 / 0.45);
@@ -83,4 +100,14 @@ kbd {
   border-radius: 5px;
   padding: 0 6px;
   background: #fff;
+}
+
+/* Small screens: stack the header and tighten everything up. */
+@media (max-width: 640px) {
+  main { padding: 8px; gap: 8px; }
+  .hud { flex-direction: column; align-items: center; gap: 4px; }
+  .hud h1 { font-size: 1.3rem; }
+  .stats { gap: 12px; font-size: 0.95rem; }
+  .panel { padding: 14px 18px; margin: 0 12px; }
+  .panel h2 { font-size: 1.5rem; }
 }

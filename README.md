@@ -33,6 +33,10 @@ If you add new files the game loads at runtime, add them to the `cp` line in the
 | Space / Enter | Start, or a new maze after winning |
 | P / Esc | Pause |
 
+On touch screens: **swipe** to steer (keep your finger down and swipe again to make
+another turn), **swipe back** to reverse, **tap** to start/resume, and use the ⏸ button
+to pause. On a portrait screen the maze is generated tall instead of wide.
+
 Walls and your own body block you; the snake just waits until you steer somewhere open.
 Mice wander about and run away when your head gets close.
 

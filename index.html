@@ -15,16 +15,17 @@
         <span>Mice left: <b id="mice-left">0</b></span>
         <span>Length: <b id="length">0</b></span>
         <span>Time: <b id="time">0:00</b></span>
+        <button id="pause" class="pause" type="button" aria-label="Pause">⏸</button>
       </div>
     </header>
 
-    <div class="stage">
+    <div id="stage" class="stage">
       <canvas id="game"></canvas>
       <div id="overlay" class="overlay">
         <div class="panel">
           <h2 id="overlay-title">Run Run Snake</h2>
           <p id="overlay-text">Slither through the maze and eat every mouse.</p>
-          <p class="keys">Arrow keys / WASD to move · turn back to reverse · P to pause</p>
+          <p id="overlay-keys" class="keys">Arrow keys / WASD to move · turn back to reverse · P to pause</p>
           <p class="go">Press <kbd>Space</kbd> to start</p>
         </div>
       </div>

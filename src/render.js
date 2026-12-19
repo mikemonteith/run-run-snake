@@ -28,8 +28,6 @@ export class Renderer {
     this.height = maze.rows * T;
     this.canvas.width = this.width * dpr;
     this.canvas.height = this.height * dpr;
-    this.canvas.style.aspectRatio = `${maze.cols} / ${maze.rows}`;
-    this.canvas.style.width = `${this.width}px`;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.background = this.#drawMaze(maze, dpr);
   }
